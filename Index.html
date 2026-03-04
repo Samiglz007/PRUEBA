@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8M | El Rostro del Cambio</title>
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --accent: #d4af37;
+            --glass: rgba(0, 0, 0, 0.85);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: var(--bg);
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+        .gallery-wrap {
+            position: absolute;
+            display: flex;
+            gap: 15px;
+            z-index: 1;
+            animation: scrollGallery 50s linear infinite;
+        }
+        .gallery-wrap div {
+            position: relative;
+            height: 450px;
+            width: 320px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border-radius: 8px;
+            filter: grayscale(100%) brightness(0.4);
+            transition: 0.8s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+        .gallery-wrap div:hover {
+            filter: grayscale(0%) brightness(1);
+            transform: scale(1.05);
+            z-index: 5;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+        }
+        .gallery-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        @keyframes scrollGallery {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 10%, var(--bg) 85%);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .card-main {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 70px 50px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            max-width: 650px;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.9);
+        }
+        .card-main h2 {
+            font-size: 0.75rem;
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+        .card-main h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-style: italic;
+            line-height: 1.1;
+            margin-bottom: 30px;
+        }
+        .card-main p {
+            font-weight: 100;
+            line-height: 2;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 45px;
+        }
+        .btn-portal {
+            text-decoration: none;
+            color: #000;
+            background: #fff;
+            padding: 22px 55px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            transition: 0.5s;
+            display: inline-block;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-portal:hover {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 0 35px rgba(212, 175, 55, 0.5);
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+    <!-- AUDIO INICIAL (Silenciado para no bloquear interacción) -->
+    <audio id="musicaFondo">
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="gallery-wrap">
+        <div><img src="tete.jpeg" alt="Mujer 1"></div>
+        <div><img src="NC.jpg" alt="Mujer 2"></div>
+        <div><img src="YN.jpg" alt="Mujer 4"></div>
+        <div><img src="tete.jpeg" alt="Mujer 1"></div>
+        <div><img src="NC.jpg" alt="Mujer 2"></div>
+        <div><img src="YN.jpg" alt="Mujer 4"></div>
+    </div>
+
+    <div class="overlay"></div>
+
+    <main class="card-main">
+        <h2>Conmemoración</h2>
+        <h1>Tu esencia,<br>nuestra fuerza.</h1>
+        <p>Un tributo visual a las mujeres que definen el presente. Cada mirada cuenta una historia, cada paso abre un camino.</p>
+        <a href="lista.html" class="btn-portal" id="btnExplorar">Ingresar al Legado</a>
+    </main>
+
+    <script>
+        const btn = document.getElementById('btnExplorar');
+        const audio = document.getElementById('musicaFondo');
+
+        btn.addEventListener('click', function(e) {
+            e.preventDefault(); // Evita que la página cambie antes de procesar el audio
+            const urlDestino = this.href;
+
+            // Al darle clic, reproducimos un instante para que el navegador de permiso
+            audio.play().then(() => {
+                // Guardamos en la sesión que la música debe iniciar en la siguiente página
+                sessionStorage.setItem("musicPlay", "true");
+                
+                // Redirigimos después de un breve momento
+                setTimeout(() => {
+                    window.location.href = urlDestino;
+                }, 150);
+            }).catch(() => {
+                // Si el navegador bloquea incluso con clic, guardamos la intención de todos modos
+                sessionStorage.setItem("musicPlay", "true");
+                window.location.href = urlDestino;
+            });
+        });
+    </script>
+</body>
+</html>

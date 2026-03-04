@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8M | El Legado</title>
+    <style>
+        :root { --bg: #fff5f8; --accent: #6b21a8; }
+        body {
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px;
+            font-family: 'Georgia', serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1200px;
+            transition: opacity 0.5s;
+        }
+
+        .card-link { width: 200px; height: 260px; }
+
+        .polaroid {
+            width: 200px;
+            height: 260px;
+            background: white;
+            padding: 12px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            position: relative;
+            transform-style: preserve-3d;
+            transition: opacity 0.5s;
+            box-sizing: border-box;
+        }
+
+        /* LA TARJETA DINÁMICA */
+        .polaroid-clone {
+            position: fixed;
+            z-index: 99999;
+            /* Transición suave para el viaje, zoom y regreso */
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            pointer-events: none;
+        }
+
+        /* Posición en el centro con Zoom */
+        .en-centro {
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) scale(2.2) rotateY(0deg) !important;
+        }
+
+        /* Giro 3D */
+        .girada {
+            transform: translate(-50%, -50%) scale(2.2) rotateY(180deg) !important;
+        }
+
+        .face {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px;
+            box-sizing: border-box;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            background: #fff0f5;
+            justify-content: center;
+            text-align: center;
+            border: 2px solid #fce7f3;
+        }
+
+        .photo-space { width: 100%; height: 180px; overflow: hidden; background: #eee; }
+        .photo-space img { width: 100%; height: 100%; object-fit: cover; }
+        .name { margin-top: 10px; font-family: 'Brush Script MT', cursive; font-size: 1.5rem; color: var(--accent); }
+        .frase-texto { font-style: italic; color: #7e22ce; font-size: 1rem; padding: 15px; line-height: 1.4; }
+        
+        .flor-particula { position: fixed; top: 50%; left: 50%; pointer-events: none; z-index: 100000; font-size: 70px; opacity: 0; }
+        #miMusica { display: none; }
+        
+        body.oscuro .container { opacity: 0.1; filter: blur(10px); }
+    </style>
+</head>
+<body>
+    <h1 id="tituloMain" style="color: var(--accent); margin-bottom: 40px;">Homenaje 8M</h1>
+    <audio id="miMusica" loop><source src="musica.mp3" type="audio/mpeg"></audio>
+    <div class="container" id="galeria"></div>
+
+    <script>
+        const datosMujeres = [
+            { nombre: "Tete", img: "tete.jpeg", emoji: "🌸", frase: "Tu fuerza es la inspiración que nos guía." },
+            { nombre: "Nery", img: "nery.jpeg", emoji: "💮", frase: "Gracias por tu alegría y valentía." },
+            { nombre: "Rosy", img: "RH.jpg", emoji: "🌺", frase: "Una mujer admirable en cada paso." },
+            { nombre: "Sandy", img: "SN.jpg", emoji: "⚜️", frase: "Tu luz brilla con luz propia." },
+            { nombre: "Yess", img: "YN.jpg", emoji: "🪷", frase: "Pureza, fuerza y resiliencia." },
+            { nombre: "Mari", img: "MA.jpg", emoji: "💠", frase: "Elegancia eterna y sabiduría." },
+            { nombre: "Yuli", img: "YM.jpg", emoji: "💐", frase: "Belleza única que inspira." },
+            { nombre: "Sofía", img: "SM.jpg", emoji: "🪻", frase: "Paz, calma y amor infinito." },
+            { nombre: "Paty", img: "paty.jpeg", emoji: "🌷", frase: "Amor sincero en cada detalle." },
+            { nombre: "Tania", img: "TO.jpg", emoji: "🌷", frase: "Esencia radiante y poderosa." },
+            { nombre: "Caro", img: "Caro.jpeg", emoji: "🌷", frase: "Corazón valiente y guerrero." },
+            { nombre: "Martita", img: "MO.jpg", emoji: "🌷", frase: "Dulzura, fe y esperanza." },
+            { nombre: "Marlen", img: "MF.jpg", emoji: "🌷", frase: "Poder femenino sin límites." },
+            { nombre: "Susy", img: "SC.jpg", emoji: "🌷", frase: "Luz brillante en nuestro camino." },
+            { nombre: "Gaby", img: "GV.jpg", emoji: "🌷", frase: "Gracia infinita y bondad." },
+            { nombre: "Alexa", img: "AJ.png", emoji: "🌷", frase: "Un futuro brillante te espera." },
+            { nombre: "Dianita", img: "DX.jpg", emoji: "🌷", frase: "Tu sonrisa ilumina el mundo." },
+            { nombre: "Daphne", img: "DC.jpeg", emoji: "🌷", frase: "Talento puro y gran pasión." },
+            { nombre: "Yussel", img: "YE.jpg", emoji: "🌷", frase: "Fuerza interior inquebrantable." },
+            { nombre: "Xime", img: "XD.jpg", emoji: "🌷", frase: "Alegría pura que contagia." },
+            { nombre: "Ela", img: "ela.jpeg", emoji: "🌷", frase: "Belleza natural y auténtica." },
+            { nombre: "Vale", img: "VR.jpg", emoji: "🌷", frase: "Valentía en cada nuevo día." },
+            { nombre: "Eli", img: "ES.jpg", emoji: "🌷", frase: "Bondad eterna y corazón de oro." },
+            { nombre: "Alondra", img: "alondra.jpeg", emoji: "🌷", frase: "Vuelo libre hacia tus sueños." },
+            { nombre: "Esther", img: "EM.jpg", emoji: "🌷", frase: "Sabiduría, paz y templanza." },
+            { nombre: "Fáti", img: "fc.jpeg", emoji: "🌷", frase: "Amor incondicional siempre." }
+        ];
+
+        const galeria = document.getElementById('galeria');
+        const musica = document.getElementById("miMusica");
+
+        datosMujeres.forEach((m, i) => {
+            galeria.innerHTML += `
+                <div class="card-link" id="card-${i}">
+                    <div class="polaroid">
+                        <div class="face front">
+                            <div class="photo-space"><img src="${m.img}"></div>
+                            <div class="name">${m.nombre}</div>
+                        </div>
+                        <div class="face back">
+                            <div class="frase-texto">"${m.frase}"</div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+
+        let index = 0;
+        function iniciarTodo() {
+            musica.play().catch(() => {});
+            ciclo();
+        }
+
+        window.addEventListener("load", () => {
+            if (sessionStorage.getItem("musicPlay") === "true") setTimeout(iniciarTodo, 800);
+        });
+
+        document.body.addEventListener('click', () => { if (musica.paused) iniciarTodo(); }, { once: true });
+
+        function ciclo() {
+            if (index < datosMujeres.length) {
+                const original = document.querySelector(`#card-${index} .polaroid`);
+                const rect = original.getBoundingClientRect();
+                const m = datosMujeres[index];
+
+                const clone = original.cloneNode(true);
+                clone.classList.add('polaroid-clone');
+                clone.style.top = rect.top + "px";
+                clone.style.left = rect.left + "px";
+                clone.style.width = rect.width + "px";
+                clone.style.height = rect.height + "px";
+                
+                document.body.appendChild(clone);
+                original.style.opacity = "0"; 
+                document.body.classList.add('oscuro');
+
+                // 1. VIAJE AL CENTRO
+                setTimeout(() => {
+                    clone.classList.add('en-centro');
+                }, 50);
+
+                // 2. GIRO + EXPLOSIÓN
+                setTimeout(() => {
+                    clone.classList.add('girada');
+                    crearExplosion(m.emoji);
+                }, 1300);
+
+                // 3. TIEMPO DE LECTURA (6 segundos girada)
+                setTimeout(() => {
+                    // 4. REGRESO (Quitar clases de centro y giro para que vuelva a su rect original)
+                    clone.classList.remove('girada'); // Regresa a cara frontal antes de viajar
+                    
+                    setTimeout(() => {
+                        clone.classList.remove('en-centro');
+                        // Ajustamos el estilo para que regrese exacto a donde estaba
+                        clone.style.top = rect.top + "px";
+                        clone.style.left = rect.left + "px";
+                        clone.style.width = rect.width + "px";
+                        clone.style.height = rect.height + "px";
+                    }, 500);
+
+                    // 5. LIMPIEZA Y SIGUIENTE
+                    setTimeout(() => {
+                        original.style.opacity = "1";
+                        clone.remove();
+                        document.body.classList.remove('oscuro');
+                        index++;
+                        setTimeout(ciclo, 500); // Pausa entre tarjetas
+                    }, 1800);
+
+                }, 7500); // 1.5s viaje/giro + 6s espera = 7.5s
+            }
+        }
+
+        function crearExplosion(emoji) {
+            for (let i = 0; i < 40; i++) {
+                const flor = document.createElement('div');
+                flor.className = 'flor-particula';
+                flor.innerText = emoji;
+                document.body.appendChild(flor);
+                const angulo = Math.random() * Math.PI * 2;
+                const dist = 350 + Math.random() * 450;
+                flor.animate([
+                    { transform: 'translate(-50%, -50%) scale(0)', opacity: 0 },
+                    { transform: `translate(calc(-50% + ${Math.cos(angulo)*dist}px), calc(-50% + ${Math.sin(angulo)*dist}px)) scale(2) rotate(360deg)`, opacity: 0 }
+                ], { duration: 5000, easing: 'ease-out' });
+                setTimeout(() => flor.remove(), 5500);
+            }
+        }
+    </script>
+</body>
+</html>
